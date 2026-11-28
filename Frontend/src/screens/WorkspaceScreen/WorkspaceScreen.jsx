@@ -268,6 +268,12 @@ function WorkspaceScreen() {
     on_reconnect: reloadMessages
   })
 
+  // Al cambiar de workspace el canal seleccionado era del espacio anterior:
+  // se resetea para volver al canal General (o primero) del espacio nuevo.
+  useEffect(() => {
+    set_selected_channel_id(null)
+  }, [workspace_id])
+
   // Al cambiar de canal el aviso pendiente deja de tener sentido.
   useEffect(() => {
     set_new_messages_notice(null)
@@ -445,7 +451,10 @@ function WorkspaceScreen() {
     }
   }
 
-  if (screen_loading || (!workspace_response && !screen_error)) {
+  /* Pantalla completa de carga solo cuando no hay nada para pintar (primera
+     entrada a la sesion o a un espacio nuevo). El cambio entre espacios ya
+     visitados pinta desde el cache del hook sin pasar por aca. */
+  if (!workspace_response && !screen_error) {
     return (
       <div className="ws-state-screen">
         <div className="ws-state-card" role="status" aria-live="polite">

@@ -3,6 +3,7 @@ import useForm from '../../hooks/useForm'
 import { login } from '../../services/authService'
 import useRequest from '../../hooks/useRequest'
 import { Link, useNavigate } from 'react-router'
+import { clearWorkspaceCaches } from '../../utils/workspaceCache.util'
 import logo_disklack from '../../assets/Logos dislack/Logo dislack.png'
 import logo_disklack_completo from '../../assets/Logos dislack/Dislack logo completo.png'
 import titulo_disklack from '../../assets/Logos dislack/Titulo dislack.png'
@@ -43,6 +44,11 @@ function LoginScreen() {
         () => {
             if(response && response.data){
                 localStorage.setItem('auth_token', response.data.auth_token)
+
+                /* Nueva sesion: el cache de workspaces es en memoria y podria
+                   contener datos de la cuenta anterior */
+                clearWorkspaceCaches()
+
                 navigate('/')
             }
         },

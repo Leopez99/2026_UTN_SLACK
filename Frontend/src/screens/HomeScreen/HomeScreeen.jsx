@@ -4,6 +4,7 @@ import WorkspaceList from '../../Components/WorkspaceList/WorkspaceList'
 import InviteUserModal from '../../Components/WorkspaceList/InviteUserModal'
 import CreateWorkspaceModal from '../../Components/WorkspaceList/CreateWorkspaceModal'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
+import { clearWorkspaceCaches } from '../../utils/workspaceCache.util'
 import logo_mark from '../../assets/Logos dislack/Logo dislack.png'
 import logo_wordmark from '../../assets/Logos dislack/Titulo dislack.png'
 import HomeBackground from '../../Components/HomeBackground/HomeBackground'
@@ -49,6 +50,9 @@ function HomeScreeen() {
      a /login. No hay sesion en el servidor (JWT) ni conexion que cortar:
      la conexion SSE del workspace se cierra al salir de esa pantalla. */
   function handleLogout() {
+    /* Se descarta el cache en memoria junto con la credencial: si entra otra
+       cuenta, no tiene que ver espacios que no le pertenecen */
+    clearWorkspaceCaches()
     localStorage.removeItem('auth_token')
     navigate('/login')
   }

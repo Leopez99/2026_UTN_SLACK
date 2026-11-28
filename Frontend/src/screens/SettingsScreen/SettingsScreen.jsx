@@ -6,6 +6,7 @@ import { deleteMe, getMe, updateMe } from '../../services/userService'
 import { getSessionUser } from '../../utils/session.util'
 import { getInitials, getColorForSeed, AVATAR_COLORS } from '../../utils/avatar.util'
 import { readImageAsAvatarDataUrl } from '../../utils/logo.util'
+import { clearWorkspaceCaches } from '../../utils/workspaceCache.util'
 import './SettingsScreen.css'
 
 /*
@@ -251,6 +252,7 @@ function SettingsScreen() {
 
       /* Cuenta eliminada: se descarta la credencial y el guard de rutas
          manda a /login */
+      clearWorkspaceCaches()
       localStorage.removeItem('auth_token')
       navigate('/login')
     }
