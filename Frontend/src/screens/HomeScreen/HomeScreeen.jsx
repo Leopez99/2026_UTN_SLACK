@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import WorkspaceList from '../../Components/WorkspaceList/WorkspaceList'
 import InviteUserModal from '../../Components/WorkspaceList/InviteUserModal'
@@ -8,7 +8,11 @@ import { clearWorkspaceCaches } from '../../utils/workspaceCache.util'
 import logo_mark from '../../assets/Logos dislack/Logo dislack.png'
 import logo_wordmark from '../../assets/Logos dislack/Titulo dislack.png'
 import HomeBackground from '../../Components/HomeBackground/HomeBackground'
+import UserCard from '../../Components/UserCard/UserCard'
+import Avatar from '../../Components/Avatar/Avatar'
 import { IconSettings } from '../WorkspaceScreen/components/Icons'
+import useMyProfile from '../../hooks/useMyProfile'
+import { getSessionUser } from '../../utils/session.util'
 import './HomeScreen.css'
 
 function HomeScreeen() {
@@ -23,6 +27,91 @@ function HomeScreeen() {
   const navigate = useNavigate()
 
   const workspaces = workspaces_response?.data?.workspaces ?? []
+
+  /* Perfil del usuario (foto + descripcion via GET /api/users/me): se pide
+     una vez aca y se comparte entre la foto del topbar y la tarjeta popout.
+     Al volver de /settings la screen se re-monta y el hook refresca. */
+  const {
+    profile: my_profile,
+    loading: my_profile_loading
+  } = useMyProfile()
+
+  const user_name = getSessionUser()?.name ?? 'Mi cuenta'
+
+  /* Tarjeta de usuario emergente: se abre y cierra con la foto del topbar.
+     Tambien cierra con Esc (listener de abajo) o clickeando fuera.
+
+     El popout se posiciona con coordenadas medidas del boton (position:
+     fixed) y va FUERA del topbar: el topbar tiene backdrop-filter + sticky,
+     y ese contexto compositado rompe el anclaje interno del popout en
+     desktop. Fuera del topbar queda anclado a la viewport, siempre visible
+     y arriba de todo. */
+  const profile_anchor_ref = useRef(null)
+  const [profile_open, setProfileOpen] = useState(false)
+  const [profile_pos, setProfilePos] = useState({ top: 0, left: 0 })
+
+  function updateProfilePos() {
+    const rect = profile_anchor_ref.current?.getBoundingClientRect()
+
+    if (!rect) {
+      return
+    }
+
+    /* La tarjeta mide 340px (o menos si no entra): se mantiene dentro de
+       la viewport con un margen de 12px a cada lado */
+    const card_width = Math.min(340, window.innerWidth - 24)
+
+    setProfilePos({
+      top: rect.bottom + 10,
+      left: Math.min(
+        Math.max(12, rect.left - 6),
+        window.innerWidth - card_width - 12
+      )
+    })
+  }
+
+  function toggleProfileMenu() {
+    setProfileOpen((prev_open) => !prev_open)
+  }
+
+  function closeProfileMenu() {
+    setProfileOpen(false)
+  }
+
+  /* Al abrir (y ante cambios de tamano de ventana mientras abre), se
+     recalcula la posicion del popout respecto de la foto */
+  useEffect(() => {
+    if (!profile_open) {
+      return undefined
+    }
+
+    updateProfilePos()
+
+    window.addEventListener('resize', updateProfilePos)
+
+    return () => {
+      window.removeEventListener('resize', updateProfilePos)
+    }
+  }, [profile_open])
+
+  /* Con el popout abierto, Esc lo cierra */
+  useEffect(() => {
+    if (!profile_open) {
+      return undefined
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setProfileOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [profile_open])
 
   /* Modal de invitacion abierto (lo dispara la tarjeta "Invita companeros de equipo") */
   const [invite_open, setInviteOpen] = useState(false)
@@ -63,18 +152,66 @@ function HomeScreeen() {
       {/* Fondo decorativo independiente (capa 0, detras de todo) */}
       <HomeBackground />
 
+      {/* Tarjeta de usuario emergente (style fixed, medido respecto de la
+          foto del topbar) + capa invisible que la cierra al clickear fuera.
+          Van fuera del header para escapar del contexto compositado del
+          topbar (backdrop-filter + sticky) */}
+      {profile_open && (
+        <button
+          type="button"
+          className="home-profile-backdrop"
+          aria-label="Cerrar tarjeta de usuario"
+          onClick={closeProfileMenu}
+        />
+      )}
+
+      {profile_open && (
+        <div
+          className="home-profile-popover"
+          style={{ top: profile_pos.top, left: profile_pos.left }}
+        >
+          <UserCard
+            profile={my_profile}
+            loading={my_profile_loading}
+            name={user_name}
+          />
+        </div>
+      )}
+
       <header className="home-topbar">
-        <div className="home-brand">
-          <img
-            className="home-brand-mark"
-            src={logo_mark}
-            alt="Ícono de Dislack"
-          />
-          <img
-            className="home-brand-wordmark"
-            src={logo_wordmark}
-            alt="Dislack"
-          />
+        <div className="home-brand-group">
+          <div className="home-brand">
+            <img
+              className="home-brand-mark"
+              src={logo_mark}
+              alt="Ícono de Dislack"
+            />
+            <img
+              className="home-brand-wordmark"
+              src={logo_wordmark}
+              alt="Dislack"
+            />
+          </div>
+
+          {/* Foto de perfil del topbar: abre la tarjeta de usuario */}
+          <div className="home-profile-menu">
+            <button
+              type="button"
+              className="home-profile-anchor"
+              ref={profile_anchor_ref}
+              onClick={toggleProfileMenu}
+              aria-haspopup="dialog"
+              aria-expanded={profile_open}
+              title={user_name}
+            >
+              <Avatar
+                name={user_name}
+                src={my_profile.foto_perfil}
+                size="md"
+                status="online"
+              />
+            </button>
+          </div>
         </div>
 
         <div className="home-topbar-actions">

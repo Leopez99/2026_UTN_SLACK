@@ -1,0 +1,151 @@
+/* Tarjeta de usuario estilo Discord: banner con el color de la foto de
+   perfil, cuerpo #313338, avatar circular solapado y descripcion. */
+
+.user-card {
+  width: min(340px, 100%);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+/* --- Banner superior (color dominante de la foto, se pasa inline) --- */
+
+.user-card-banner {
+  height: 96px;
+  background-color: #5865F2; /* fallback si todavia no se extrajo el color */
+  transition: background-color 0.3s ease;
+}
+
+/* --- Cuerpo con el color caracteristico de Discord --- */
+
+/* El padding-top evita el colapso del margen del titulo: sin el, el bloque
+   completo baja y el avatar solapado termina encima del nombre */
+.user-card-body {
+  position: relative;
+  padding: 46px 20px 18px;
+  background: #313338;
+  color: #f2f3f5;
+}
+
+/* Foto solapada: medio banner, medio cuerpo, con anillo del color del
+   cuerpo para el efecto de recorte de Discord */
+.user-card-avatar {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  transform: translateY(-50%);
+}
+
+.user-card-avatar .ws-avatar.user-card-avatar-inner {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+  border: 5px solid #313338;
+}
+
+/* Punto verde de presencia mas grande, con anillo igual al anillo del avatar */
+.user-card-avatar .ws-status-dot {
+  width: 16px;
+  height: 16px;
+  border-width: 4px;
+  border-color: #313338;
+  right: 0;
+  bottom: 0;
+}
+
+.user-card-name {
+  margin: 0 0 2px;
+  padding-top: 4px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.user-card-description {
+  margin: 0;
+  color: #b5bac1;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.user-card-description--empty {
+  color: #80848e;
+  font-style: italic;
+}
+
+/* --- Skeleton mientras carga el perfil --- */
+
+.user-card--skeleton .user-card-banner {
+  background-color: #4e5058;
+}
+
+.user-card-skeleton-avatar {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  transform: translateY(-50%);
+  display: block;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 5px solid #313338;
+  background: #4e5058;
+  animation: user-card-pulse 1.4s ease-in-out infinite;
+}
+
+.user-card-skeleton-line {
+  display: block;
+  height: 14px;
+  margin-top: 14px;
+  border-radius: 7px;
+  background: #4e5058;
+  animation: user-card-pulse 1.4s ease-in-out infinite;
+}
+
+.user-card-skeleton-line--name {
+  width: 45%;
+  margin-top: 0;
+  height: 18px;
+}
+
+.user-card-skeleton-line--description {
+  width: 70%;
+}
+
+@keyframes user-card-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* --- Responsive: la tarjeta achica su banner y el avatar en pantallas
+   muy angostas para no comerse todo el alto --- */
+
+@media (max-width: 480px) {
+  .user-card-banner {
+    height: 76px;
+  }
+
+  .user-card-avatar .ws-avatar.user-card-avatar-inner,
+  .user-card-skeleton-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 22px;
+    border-width: 4px;
+  }
+
+  .user-card-name {
+    margin-top: 0;
+    font-size: 19px;
+  }
+}

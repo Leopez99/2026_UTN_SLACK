@@ -130,6 +130,76 @@
   border-color: rgba(255, 255, 255, 0.7);
 }
 
+/* --- Foto de perfil en el topbar + tarjeta popout (estilo Discord) --- */
+
+.home-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Boton de la foto: unico lugar de apertura de la tarjeta de usuario */
+.home-profile-menu {
+  flex: 0 0 auto;
+}
+
+.home-profile-anchor {
+  display: inline-flex;
+  padding: 3px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.home-profile-anchor:hover,
+.home-profile-anchor:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Agranda el Avatar md del topbar y ajusta el punto de presencia: el anillo
+   usa el color del topbar para que parezca recortado sobre el */
+.home-profile-anchor .ws-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.home-profile-anchor .ws-status-dot {
+  width: 12px;
+  height: 12px;
+  border-width: 2.5px;
+  border-color: rgba(5, 8, 22, 0.9);
+}
+
+.home-profile-anchor:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Tarjeta fija a la viewport, posicionada con coordenadas medidas del
+   boton de la foto en HomeScreeen (top/left por inline style). Va como
+   hermana del topbar para no heredar el contexto compositado del topbar
+   (sticky + backdrop-filter): z 30 la deja arriba del contenido y del
+   backdrop (19) al mismo tiempo */
+.home-profile-popover {
+  position: fixed;
+  z-index: 30;
+}
+
+/* Capa invisible a pantalla completa: cierra el popout al clickear fuera.
+   z 19 = debajo del topbar (20), entonces la foto misma sigue clickeable */
+.home-profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
 /* --- Hero (sobre fondo blanco, sin bloque violeta) --- */
 
 .home-hero {
