@@ -1,13 +1,28 @@
 import Member from "../models/member.model.js"
 
 class MemberRepository {
-    async create(userId, workspaceId, role) {
+    /*
+    activo (opcional, default false):
+    - true  -> membresia efectiva (el owner al crear su workspace)
+    - false -> membresia pendiente de aceptacion (invitacion por email)
+    El invitado pasa a activo cuando acepta la invitacion (activateById).
+    */
+    async create(userId, workspaceId, role, activo = false) {
         return await Member.create({
             fk_id_usuario: userId,
             fk_id_espacio_trabajo: workspaceId,
             rol: role,
-            active: true
+            activo: activo
         })
+    }
+
+    //Activa una membresia pendiente (cuando el invitado acepta la invitacion)
+    async activateById(memberId) {
+        return await Member.findByIdAndUpdate(
+            memberId,
+            { activo: true },
+            { new: true } //devuelve el documento ya actualizado
+        )
     }
 
     async getById(memberId) {
@@ -50,9 +65,10 @@ class MemberRepository {
 
     */
     async getAllWorkspaceByUserId (user_id){
-        //Traer todas las membresias de un usuario
+        //Traer todas las membresias de un usuario (solo las aceptadas: las
+        //membresias pendientes de una invitacion no cuentan como espacios propios)
         const result = await Member
-        .find({fk_id_usuario: user_id})
+        .find({fk_id_usuario: user_id, activo: true})
         .select('rol fecha_creacion fk_id_espacio_trabajo')
         .populate(
             'fk_id_espacio_trabajo',
@@ -74,10 +90,11 @@ class MemberRepository {
         )
     }
 
-    //Traer todos miembros de un espacio de trabajo
+    //Traer todos miembros activos de un espacio de trabajo (los invitados
+    //pendientes de aceptar la invitacion no aparecen en la lista)
     async getAllMembershipsByWorkspaceId(workspace_id) {
         const result = await Member
-            .find({ fk_id_espacio_trabajo: workspace_id })
+            .find({ fk_id_espacio_trabajo: workspace_id, activo: true })
             .populate('fk_id_usuario', 'nombre email foto_perfil descripcion')
 
         return result.map(membership => {

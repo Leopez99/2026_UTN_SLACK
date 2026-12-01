@@ -36,6 +36,18 @@ function workspaceMiddleware(valid_roles) {
             )
         }
 
+        /*
+        Una invitacion crea la membresia con activo en false (pendiente de
+        aceptar): hasta que el invitado acepte por el link del email, ese
+        documento existe pero NO le da acceso al espacio de trabajo.
+        */
+        if(!membership.activo){
+            throw new ServerError(
+                'Tienes una invitacion pendiente a este espacio de trabajo, aceptala desde el email para poder acceder',
+                403
+            )
+        }
+
         if(valid_roles.length > 0 && !valid_roles.includes(membership.rol)){
             throw new ServerError(
                 'No tienes permisos suficientes para hacer esta operacion',

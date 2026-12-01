@@ -11,9 +11,9 @@ Las consultas (request) tipo GET NO TIENEN body.
 
 export async function register(request, response) {
 
-    const { username, email, password } = request.body
+    const { username, email, password, descripcion, foto_perfil } = request.body
 
-    await auth_services.register(username, email, password)
+    await auth_services.register(username, email, password, descripcion, foto_perfil)
 
     return response.status(201).send({
         ok: true,

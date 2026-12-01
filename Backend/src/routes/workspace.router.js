@@ -112,6 +112,9 @@ workspace_router.use(
 /* 
 Invitaciones del espacio de trabajo.
 El router de invitaciones valida la membresia de cada operacion (cualquier rol puede invitar).
+La invitacion crea una membresia PENDIENTE (activo: false): recien cuando el
+invitado acepta desde el link del email (POST /api/invitations/accept) se activa
+y entra al espacio.
     POST /api/workspaces/:workspace_id/invitations   (todos los roles)
 */
 workspace_router.use(

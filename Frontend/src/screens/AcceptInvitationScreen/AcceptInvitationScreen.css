@@ -1,0 +1,163 @@
+/* AcceptInvitationScreen: tema Discord (fondo oscuro + blurple) con logo.
+   Misma base visual que VerifyEmailScreen, con clases propias. */
+
+.accept-invitation-screen {
+  min-height: 100vh;
+  background: var(--discord-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  font-family: var(--font-family-base);
+  color: var(--discord-text);
+  box-sizing: border-box;
+}
+
+.accept-invitation-screen *,
+.accept-invitation-screen *::before,
+.accept-invitation-screen *::after {
+  box-sizing: border-box;
+}
+
+.accept-invitation-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--discord-card);
+  border: 1px solid var(--discord-border);
+  border-radius: var(--discord-radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: 32px 32px 28px;
+  text-align: center;
+}
+
+.accept-invitation-header {
+  margin-bottom: 22px;
+}
+
+/* El logo tiene fondo blanco: lo ponemos en un contenedor
+   blanco redondeado, como un avatar de Discord */
+.accept-invitation-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 10px;
+  margin: 0 0 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: inline-block;
+}
+
+.accept-invitation-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--discord-text);
+}
+
+.accept-invitation-subtitle {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--discord-text-muted);
+}
+
+.accept-invitation-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  justify-content: center;
+}
+
+.accept-invitation-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accept-invitation-icon-success {
+  color: var(--discord-success);
+}
+
+.accept-invitation-icon-error {
+  color: var(--discord-danger);
+}
+
+.accept-invitation-message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--discord-text-muted);
+}
+
+.accept-invitation-message-success {
+  color: var(--discord-success);
+  font-weight: 600;
+}
+
+.accept-invitation-message-error {
+  color: var(--discord-danger);
+}
+
+.accept-invitation-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--discord-border);
+  border-top-color: var(--discord-blurple);
+  border-radius: 50%;
+  animation: accept-invitation-spin 0.8s linear infinite;
+}
+
+@keyframes accept-invitation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.accept-invitation-button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--discord-radius);
+  background: var(--discord-blurple);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-press);
+}
+
+.accept-invitation-button:hover {
+  background: var(--discord-blurple-hover);
+}
+
+.accept-invitation-button:active {
+  transform: scale(0.99);
+}
+
+.accept-invitation-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 450px) {
+  .accept-invitation-screen {
+    justify-content: flex-start;
+    padding: 0 0 32px;
+    background: var(--discord-card);
+  }
+
+  .accept-invitation-card {
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 32px 24px;
+  }
+}

@@ -1513,6 +1513,142 @@ const openapi_document = {
                     503: DATABASE_ERROR[503]
                 }
             }
+        },
+
+        /*
+        -------------------- Invitaciones --------------------
+        */
+
+        '/api/workspaces/{workspace_id}/invitations': {
+            post: {
+                tags: ['Invitations'],
+                summary: 'Invitar a un usuario registrado al workspace',
+                operationId: 'createInvitation',
+                description: [
+                    'Invita a un usuario ya registrado (identificado por su email) a sumarse al workspace.',
+                    '',
+                    'La invitacion NO lo une de una: la membresia se crea **pendiente** (`activo: false`) y el invitado recibe un email con un link de aceptacion.',
+                    'La membresia recien se activa cuando el invitado la acepta desde `POST /api/invitations/accept`; hasta entonces no puede acceder al workspace ni aparece en la lista de miembros.',
+                    '',
+                    'Reglas:',
+                    '- Puede invitar cualquier miembro del workspace (cualquier rol).',
+                    '- Solo el `owner` puede invitar con rol `admin`.',
+                    '- Nunca se puede invitar con rol `owner`.',
+                    '- Si el invitado ya tiene una invitacion pendiente, se reenvia el email (respuesta 201 con mensaje de reenvio).',
+                    '- Si el invitado ya es miembro activo del workspace, responde 409.'
+                ].join('\n'),
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    { $ref: '#/components/parameters/WorkspaceId' }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: { $ref: '#/components/schemas/CreateInvitationRequest' }
+                        }
+                    }
+                },
+                responses: {
+                    201: {
+                        description: 'Invitación enviada (o reenviada si ya habia una pendiente). La membresia queda pendiente de aceptacion.',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/CreateInvitationResponse' }
+                            }
+                        }
+                    },
+                    400: error_response(
+                        'Faltan datos o el rol es invalido, o el usuario invitado esta desactivado.',
+                        [
+                            ['email_requerido', 400, 'email es un campo requerido'],
+                            ['rol_invalido', 400, "rol solo puede ser 'user' o 'admin'"],
+                            ['usuario_desactivado', 400, 'El usuario no puede ser invitado porque esta desactivado de la plataforma']
+                        ]
+                    ),
+                    401: AUTH_ERRORS[401],
+                    403: error_response(
+                        'El usuario autenticado no es miembro del workspace, o no tiene permisos para el rol indicado.',
+                        [
+                            ['no_miembro', 403, 'No eres miembro de este espacio de trabajo'],
+                            ['rol_sin_permisos', 403, 'No tienes permisos suficientes para hacer esta operacion'],
+                            ['owner_admin', 403, 'Solo el owner del espacio de trabajo puede invitar con rol admin'],
+                            ['invitacion_pendiente', 403, 'Tienes una invitacion pendiente a este espacio de trabajo, aceptala desde el email para poder acceder']
+                        ]
+                    ),
+                    404: error_response(
+                        'No existe el workspace o el email no pertenece a un usuario registrado.',
+                        [
+                            ['workspace_no_encontrado', 404, 'Workspace no encontrado'],
+                            ['usuario_no_encontrado', 404, 'El email no pertenece a un usuario registrado']
+                        ]
+                    ),
+                    409: error_response(
+                        'El usuario ya es miembro activo del workspace.',
+                        [
+                            ['ya_miembro', 409, 'El usuario ya es miembro de este espacio de trabajo']
+                        ]
+                    ),
+                    500: INTERNAL_ERROR[500],
+                    503: DATABASE_ERROR[503]
+                }
+            }
+        },
+
+        '/api/invitations/accept': {
+            post: {
+                tags: ['Invitations'],
+                summary: 'Aceptar una invitación a un workspace',
+                operationId: 'acceptInvitation',
+                description: [
+                    'Activa la membresia pendiente creada por una invitacion: recien aqui el invitado se une al workspace.',
+                    '',
+                    'El token viaja en el link del email de invitacion. El usuario autenticado tiene que ser el destinatario de la invitacion (el email del token debe coincidir con el de la sesion).',
+                    'Si la membresia ya estaba activa, responde exito (la aceptacion es idempotente).'
+                ].join('\n'),
+                security: [{ bearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: { $ref: '#/components/schemas/AcceptInvitationRequest' }
+                        }
+                    }
+                },
+                responses: {
+                    200: {
+                        description: 'Invitación aceptada (o ya era miembro). Devuelve el workspace al que se unió para redirigir al usuario.',
+                        content: {
+                            'application/json': {
+                                schema: { $ref: '#/components/schemas/AcceptInvitationResponse' }
+                            }
+                        }
+                    },
+                    400: error_response(
+                        'Falta el token, o el token es invalido, alterado o expiró.',
+                        [
+                            ['token_requerido', 400, 'El link no incluye un token de invitacion'],
+                            ['token_invalido', 400, 'El enlace de invitacion es invalido o expiro'],
+                            ['invitation_invalida', 400, 'Esta invitación ya no es válida']
+                        ]
+                    ),
+                    401: AUTH_ERRORS[401],
+                    403: error_response(
+                        'La invitación fue enviada a otro correo.',
+                        [
+                            ['invitation_otro_correo', 403, 'Esta invitación fue enviada a otro correo: iniciá sesión con la cuenta del email que recibió la invitación']
+                        ]
+                    ),
+                    404: error_response(
+                        'La invitación ya no es válida (la membresia fue eliminada, por ejemplo al borrar el workspace).',
+                        [
+                            ['invitation_eliminada', 404, 'La invitación ya no es válida']
+                        ]
+                    ),
+                    500: INTERNAL_ERROR[500],
+                    503: DATABASE_ERROR[503]
+                }
+            }
         }
     },
 
@@ -2008,9 +2144,128 @@ const openapi_document = {
                 }
             },
 
+            CreateInvitationRequest: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                    email: {
+                        type: 'string',
+                        format: 'email',
+                        description: 'Email de un usuario ya registrado. Es a ese email donde llega la invitación.',
+                        example: 'maria@mail.com'
+                    },
+                    rol: {
+                        type: 'string',
+                        enum: ['user', 'admin'],
+                        default: 'user',
+                        description: "Rol con el que entra el invitado cuando acepte. Solo el `owner` puede usar `admin`."
+                    }
+                }
+            },
+
+            CreateInvitationResponse: {
+                type: 'object',
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 201 },
+                    message: {
+                        type: 'string',
+                        description: 'Mensaje de la operación (también cubre el reenvío de una invitación ya pendiente).',
+                        example: 'Invitación enviada por email'
+                    },
+                    data: {
+                        type: 'object',
+                        properties: {
+                            invitation_created: {
+                                type: 'object',
+                                description: 'La membresia pendiente de aceptacion creada (o la ya existente pendiente, cuyo email se reenvió).',
+                                properties: {
+                                    member_id: {
+                                        type: 'string',
+                                        pattern: '^[a-fA-F0-9]{24}$',
+                                        example: '6ab01f9a190ff6061955c890'
+                                    },
+                                    member_rol: {
+                                        type: 'string',
+                                        enum: ['user', 'admin'],
+                                        example: 'user'
+                                    },
+                                    fecha_creacion: {
+                                        type: 'string',
+                                        format: 'date-time',
+                                        example: '2026-12-01T14:56:26.249Z'
+                                    },
+                                    aceptada: {
+                                        type: 'boolean',
+                                        description: 'Siempre `false` al invitar: la membresia queda pendiente hasta que el invitado la acepte.',
+                                        example: false
+                                    },
+                                    usuario: {
+                                        type: 'object',
+                                        properties: {
+                                            id: {
+                                                type: 'string',
+                                                pattern: '^[a-fA-F0-9]{24}$',
+                                                example: '6aabff9a190ff6061955c889'
+                                            },
+                                            nombre: { type: 'string', example: 'maria' },
+                                            email: { type: 'string', format: 'email', example: 'maria@mail.com' }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
+            AcceptInvitationRequest: {
+                type: 'object',
+                required: ['invitation_token'],
+                properties: {
+                    invitation_token: {
+                        type: 'string',
+                        description: 'JWT que viajo en el link del email de invitación. Expira en 7 días y solo puede usarse con la sesión de su destinatario.'
+                    }
+                }
+            },
+
+            AcceptInvitationResponse: {
+                type: 'object',
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: {
+                        type: 'string',
+                        example: 'Invitación aceptada: ya sos miembro del espacio de trabajo'
+                    },
+                    data: {
+                        type: 'object',
+                        properties: {
+                            invitation_accepted: {
+                                type: 'object',
+                                properties: {
+                                    workspace_id: {
+                                        type: 'string',
+                                        pattern: '^[a-fA-F0-9]{24}$',
+                                        description: 'Workspace al que el usuario se unió al aceptar.',
+                                        example: '6ab01f9a190ff6061955c88a'
+                                    },
+                                    rol: {
+                                        type: 'string',
+                                        enum: ['user', 'admin'],
+                                        example: 'user'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
             Member: {
                 type: 'object',
-                description: 'Documento de membresía (usuario dentro de un workspace). En la creación, el repositorio envía `active` en lugar de `activo`, por lo que Mongoose descarta ese campo y `activo` queda en su valor por defecto (`false`).',
+                description: 'Documento de membresía (usuario dentro de un workspace). Las invitaciones la crean con `activo` en `false` (pendiente de aceptar la invitación) y pasa a `true` cuando el invitado acepta. La membresía del owner nace activa al crear el workspace.',
                 properties: {
                     _id: {
                         type: 'string',

@@ -7,6 +7,7 @@ import errorHandlerMiddleware from "./middlewares/error.middleware.js";
 import auth_router from "./routes/auth.router.js";
 import user_router from "./routes/user.router.js";
 import workspace_router from "./routes/workspace.router.js";
+import invitation_accept_router from "./routes/invitation-accept.router.js";
 import cors from 'cors'
 import swaggerUi from 'swagger-ui-express'
 import ENVIRONMENT from "./config/environment.config.js";
@@ -66,6 +67,12 @@ app.use(async (req, res, next) => {
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
 app.use('/api/workspaces', workspace_router)
+
+/*
+Aceptacion de invitaciones: no va anidada a /workspaces/:workspace_id porque
+quien acepta todavia no es miembro del espacio (su membresia esta pendiente).
+*/
+app.use('/api/invitations', invitation_accept_router)
 
 app.use(
     errorHandlerMiddleware

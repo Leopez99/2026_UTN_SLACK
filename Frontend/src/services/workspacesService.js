@@ -193,3 +193,32 @@ export async function createInvitation(workspace_id, { email, rol }){
 
     return response_body
 }
+
+/*
+Acepta la invitacion que llega por el link del email (POST /api/invitations/accept).
+El token viene del query param invitation_token y el usuario tiene que estar
+logueado con la cuenta a la que se envio la invitacion.
+*/
+export async function acceptInvitation(invitation_token){
+    const auth_token = localStorage.getItem('auth_token')
+    const response_http = await fetch(
+            API_URL + '/api/invitations/accept',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `bearer ${auth_token}`
+                },
+                body: JSON.stringify({
+                    invitation_token: invitation_token
+                })
+            }
+        )
+    const response_body = await response_http.json()
+
+    if(!response_body.ok){
+        throw new Error(response_body.message)
+    }
+
+    return response_body
+}

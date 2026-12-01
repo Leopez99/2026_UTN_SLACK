@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import useForm from '../../hooks/useForm'
 import { login } from '../../services/authService'
 import useRequest from '../../hooks/useRequest'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { clearWorkspaceCaches } from '../../utils/workspaceCache.util'
 import logo_disklack from '../../assets/Logos dislack/Logo dislack.png'
 import logo_disklack_completo from '../../assets/Logos dislack/Dislack logo completo.png'
@@ -24,6 +24,14 @@ function LoginScreen() {
     const {loading, response, error, sendRequest} = useRequest()
 
     const navigate = useNavigate()
+
+    /*
+    Redirect opcional: algunos flujos mandan a login con ?redirect=...
+    para volver a donde el usuario estaba (por ejemplo, aceptar una
+    invitacion desde el link del email). Si no llega, va al home.
+    */
+    const [search_params] = useSearchParams()
+    const redirect_destino = search_params.get('redirect')
 
 
     async function handleSubmit (event){
@@ -49,7 +57,7 @@ function LoginScreen() {
                    contener datos de la cuenta anterior */
                 clearWorkspaceCaches()
 
-                navigate('/')
+                navigate(redirect_destino || '/')
             }
         },
         [response]

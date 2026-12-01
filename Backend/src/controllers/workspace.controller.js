@@ -54,7 +54,10 @@ export async function createWorkspace(request, response) {
         owner_membership = await member_repository.create(
             request.user.id,
             workspace_created._id,
-            'owner'
+            'owner',
+            //La membresia del owner nace activa: la creacion del workspace
+            //no necesita pasar por un flujo de invitacion/aceptacion
+            true
         )
 
         default_channel = await channel_repository.createChannel(

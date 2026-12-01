@@ -17,6 +17,8 @@ Modal para invitar a un usuario a un espacio de trabajo:
 - Rol del invitado: solo el owner del workspace elegido ve el selector
   y puede dar admin; un admin o user siempre invita como usuario.
 Cualquier miembro puede invitar.
+La invitacion NO une al usuario de una: le llega un email con un link y
+recien entra al workspace cuando la acepta desde ese enlace.
 */
 function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id = '' }) {
 
@@ -165,9 +167,15 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
                         </h2>
 
                         <p className="invite-text">
-                            <strong>{invited_user.usuario.nombre}</strong> ({invited_user.usuario.email}) ahora
-                            es miembro de <strong>{workspace_selected?.workspace_nombre ?? 'el espacio de trabajo'}</strong>{' '}
+                            Enviamos un email a <strong>{invited_user.usuario.email}</strong> para que{' '}
+                            <strong>{invited_user.usuario.nombre}</strong> acepte unirse a{' '}
+                            <strong>{workspace_selected?.workspace_nombre ?? 'el espacio de trabajo'}</strong>{' '}
                             con rol <strong>{ROL_LABELS[invited_user.member_rol] ?? invited_user.member_rol}</strong>.
+                        </p>
+
+                        <p className="invite-text">
+                            El usuario va a aparecer como miembro cuando acepte la invitación desde el
+                            enlace del email.
                         </p>
 
                         <div className="invite-actions">
