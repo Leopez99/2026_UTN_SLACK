@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import Avatar from './Avatar'
+import Avatar from '../../../Components/Avatar/Avatar'
 import { IconPlus } from './Icons'
 import workspace_default_logo from '../../../assets/Logos dislack/Logo dislack.png'
 import workspace_full_logo from '../../../assets/Logos dislack/Dislack logo completo.png'

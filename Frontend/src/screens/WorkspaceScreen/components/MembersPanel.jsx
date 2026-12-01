@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Avatar from './Avatar'
+import Avatar from '../../../Components/Avatar/Avatar'
 import { IconClose, IconTrash } from './Icons'
 import { removeWorkspaceMember } from '../../../services/workspacesService'
 

@@ -169,20 +169,18 @@
   flex: 0 0 auto;
 }
 
-.workspace-row-avatar {
-  display: grid;
-  place-items: center;
+/* Los .workspace-row-avatar son el componente Avatar compartido (clase ws-avatar);
+   estos overrides con mayor especificidad mantienen el tamaño y el encuadre
+   cuadrado del chip dentro de la fila */
+.workspace-row-avatars .workspace-row-avatar {
   width: 22px;
   height: 22px;
   border-radius: 6px;
   box-shadow: 0 0 0 2px #fff;
-  color: #fff;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
 }
 
-.workspace-row-avatar + .workspace-row-avatar {
+.workspace-row-avatars .workspace-row-avatar + .workspace-row-avatar {
   margin-left: -5px;
 }
 
@@ -462,7 +460,7 @@
     white-space: normal;
   }
 
-  .workspace-row-avatar {
+  .workspace-row-avatars .workspace-row-avatar {
     width: 20px;
     height: 20px;
     font-size: 9px;

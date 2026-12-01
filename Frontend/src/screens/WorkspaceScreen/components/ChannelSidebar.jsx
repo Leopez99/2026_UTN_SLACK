@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import Avatar from './Avatar'
+import Avatar from '../../../Components/Avatar/Avatar'
 import workspace_default_logo from '../../../assets/Logos dislack/Logo dislack.png'
 import {
   IconChevronDown,

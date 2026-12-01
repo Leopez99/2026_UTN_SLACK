@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { removeWorkspaceMember, updateWorkspace } from '../../services/workspacesService'
-import { getColorForSeed, getInitials } from '../../utils/avatar.util'
+import Avatar from '../Avatar/Avatar'
 import { getSessionUser } from '../../utils/session.util'
 import { readImageAsLogoDataUrl } from '../../utils/logo.util'
 import './EditWorkspaceModal.css'
@@ -402,13 +402,12 @@ function EditWorkspaceModal({ workspace, onClose, onSaved }) {
 
                                     return (
                                         <li className="edit-workspace-member" key={member.member_id}>
-                                            <span
+                                            <Avatar
                                                 className="edit-workspace-member-avatar"
-                                                style={{ backgroundColor: getColorForSeed(member_name) }}
-                                                aria-hidden="true"
-                                            >
-                                                {getInitials(member_name)}
-                                            </span>
+                                                name={member_name}
+                                                src={member.usuario?.foto_perfil ?? null}
+                                                size="sm"
+                                            />
 
                                             <div className="edit-workspace-member-info">
                                                 <span className="edit-workspace-member-name">{member_name}</span>

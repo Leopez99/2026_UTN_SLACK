@@ -1,4 +1,5 @@
-import { AVATAR_COLORS, getColorForSeed, getInitials } from '../../../utils/avatar.util'
+import { AVATAR_COLORS, getColorForSeed, getInitials } from '../../utils/avatar.util'
+import './Avatar.css'
 
 const STATUS_LABELS = {
   online: 'En línea',

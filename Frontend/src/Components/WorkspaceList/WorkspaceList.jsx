@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { deleteWorkspace } from '../../services/workspacesService'
-import { getInitials } from '../../utils/avatar.util'
+import Avatar from '../Avatar/Avatar'
 import EditWorkspaceModal from './EditWorkspaceModal'
 import workspace_logo from '../../assets/Logos dislack/Logo dislack.png'
 import arrow_icon from '../../assets/Arrow.png'
 import './WorkspaceList.css'
-
-/* Colores estilo Slack para los avatares de iniciales */
-const AVATAR_COLORS = ['#e8912d', '#2bac76', '#36c5f0', '#e01e5a', '#611f69', '#0b4c8c']
 
 const MAX_VISIBLE_MEMBERS = 4
 
@@ -106,15 +103,14 @@ function WorkspaceRow({ workspace, onRequestEdit, onRequestDelete }) {
 
                     <div className="workspace-row-meta">
                         <div className="workspace-row-avatars">
-                            {members.slice(0, MAX_VISIBLE_MEMBERS).map((member, index) => (
-                                <span
+                            {members.slice(0, MAX_VISIBLE_MEMBERS).map((member) => (
+                                <Avatar
                                     key={member.member_id}
                                     className="workspace-row-avatar"
-                                    style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
-                                    title={member.usuario?.nombre}
-                                >
-                                    {getInitials(member.usuario?.nombre)}
-                                </span>
+                                    name={member.usuario?.nombre}
+                                    src={member.usuario?.foto_perfil ?? null}
+                                    size="xs"
+                                />
                             ))}
                         </div>
 

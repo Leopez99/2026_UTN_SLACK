@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Avatar from './Avatar'
+import Avatar from '../../../Components/Avatar/Avatar'
 import {
   IconGif,
   IconHash,

@@ -1139,75 +1139,8 @@ body.ws-resizing {
 
 /* ---------- Avatares ---------- */
 
-.ws-avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  color: #fff;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  line-height: 1;
-  user-select: none;
-}
-
-/* Imagen dentro del avatar (logo del espacio): cubre todo el recuadro y
-   sigue el border-radius del avatar (tambien cuando el rail lo redondea) */
-.ws-avatar-img {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-}
-
-.ws-avatar--rail {
-  width: 48px;
-  height: 48px;
-  font-size: 16px;
-}
-
-.ws-avatar--md {
-  width: 40px;
-  height: 40px;
-  font-size: 14px;
-}
-
-.ws-avatar--sm {
-  width: 32px;
-  height: 32px;
-  font-size: 12px;
-}
-
-.ws-avatar--xs {
-  width: 20px;
-  height: 20px;
-  font-size: 9px;
-}
-
-.ws-status-dot {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 10px;
-  height: 10px;
-  border: 3px solid var(--ws-bg-sidebar);
-  border-radius: 50%;
-  background: #80848e;
-}
-
-.ws-status-dot--online {
-  background: var(--ws-green);
-}
-
-.ws-status-dot--idle {
-  background: var(--ws-yellow);
-}
-
-.ws-status-dot--offline {
-  background: #80848e;
-}
+/* Los estilos base de los avatares viven en Components/Avatar/Avatar.css.
+   Solo quedan aqui las sobrescrituras propias de esta pantalla. */
 
 .ws-user-bar .ws-status-dot {
   border-color: var(--ws-bg-user);

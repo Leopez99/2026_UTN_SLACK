@@ -276,17 +276,15 @@
   background: #faf9fc;
 }
 
-.edit-workspace-member-avatar {
-  display: grid;
-  place-items: center;
+/* Los .edit-workspace-member-avatar son el componente Avatar compartido (clase
+   ws-avatar); con mayor especificidad se conserva el chip de 30px con esquinas
+   suaves usado en la lista del modal */
+.edit-workspace-member .edit-workspace-member-avatar {
   flex: 0 0 30px;
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  color: #fff;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
 }
 
 .edit-workspace-member-info {
