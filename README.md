@@ -23,6 +23,7 @@ y chateá desde la computadora o el celular.
 - [Seguridad](#-seguridad)
 - [Características técnicas](#-características-técnicas)
 - [Stack tecnológico](#-stack-tecnológico)
+- [Documentación de endpoints](#-documentación-de-endpoints)
 - [Documentación de la API con Swagger UI](#documentación-de-la-api-con-swagger-ui)
 - [Mensajes en tiempo real (Server-Sent Events)](#mensajes-en-tiempo-real-server-sent-events)
 - [Agrupado de mensajes en el chat](#agrupado-de-mensajes-en-el-chat)
@@ -223,6 +224,9 @@ el servidor empuja el evento y aparece un aviso de
   const ok            = await bcrypt.compare(data, hash) // al loguear
   ```
 
+  Además, la API **nunca devuelve el hash**: los endpoints de usuarios lo
+  excluyen de la respuesta con `select('-password')` en el repository.
+
 - **Validación de emails en ambos lados.** El frontend valida con la misma
   expresión regular que después re-valida el backend, para que un request
   malformado no llegue siquiera a la base de datos:
@@ -233,9 +237,11 @@ el servidor empuja el evento y aparece un aviso de
 
   Además, el backend verifica que el email **no esté ya registrado** antes de crear la cuenta.
 
-- **Autenticación con JWT.** Toda la API (excepto registro y login) exige el
-  token en el header `Authorization`; los tokens de verificación de email y de
-  reset de contraseña tienen fecha de vencimiento (7 días el de verificación).
+- **Autenticación con JWT.** Toda la API exige el token en el header
+  `Authorization`, salvo los endpoints públicos de cuenta (registro, login,
+  verificación de email y recuperación de contraseña); los tokens de
+  verificación de email y de reset de contraseña tienen fecha de vencimiento
+  (7 días el de verificación).
   El feed SSE acepta el token por query param, porque `EventSource` no puede
   enviar headers, y igualmente valida la pertenencia al workspace.
 
@@ -280,6 +286,62 @@ el servidor empuja el evento y aparece un aviso de
 ---
 
 > **Las secciones que siguen detallan el funcionamiento interno de la API y del chat.**
+
+## 📖 Documentación de endpoints
+
+Referencia rápida de todos los endpoints de la API. La base URL es
+`https://2026-utn-slack.vercel.app` en producción y `http://localhost:8080`
+en local, y todos los paths están prefijados con `/api`.
+
+**Autenticación:** los endpoints marcados como *JWT* requieren el header
+`Authorization: Bearer <auth_token>`, donde `<auth_token>` es el token que
+devuelve `POST /api/auth/login`. Las filas con *miembro*, *owner* o *admin*
+además validan la membresía y el rol dentro del workspace en el servidor.
+La única excepción es el feed SSE, que recibe el token por query param
+(`?token=<auth_token>`) porque `EventSource` no puede enviar headers.
+
+| Método | Endpoint | Acceso | Descripción |
+| --- | --- | --- | --- |
+| **Auth** | | | |
+| `POST` | `/api/auth/register` | Público | Crea la cuenta con nombre, email y contraseña, y envía el email de verificación. ([Registro de usuario](#registro-de-usuario)) |
+| `POST` | `/api/auth/login` | Público | Valida credenciales y devuelve el `auth_token` (JWT). ([Inicio de sesión](#inicio-de-sesión)) |
+| `GET` | `/api/auth/verify-email?verification_token=...` | Público | Verifica el email con el token que llega en el enlace del mail. ([Email de verificación](#email-de-verificación)) |
+| `GET` | `/api/auth/verify-email/:token` | Público | Compatibilidad: redirige al frontend los links viejos con el token en el path. ([Email de verificación](#email-de-verificación)) |
+| `POST` | `/api/auth/forgot-password` | Público | Si el email existe, envía el mail con el enlace de restablecimiento. ([Recuperación de contraseña](#recuperación-de-contraseña)) |
+| `POST` | `/api/auth/reset-password` | Público | Cambia la contraseña usando el token del mail. ([Recuperación de contraseña](#recuperación-de-contraseña)) |
+| **Users** | | | |
+| `GET` | `/api/users` | JWT | Lista todos los usuarios registrados (sin el hash de la contraseña). |
+| `GET` | `/api/users/:user_id` | JWT | Datos de un usuario por su id. Responde `404` si no existe. |
+| `GET` | `/api/users/me` | JWT | Perfil completo del usuario de la sesión (incluye foto y descripción). ([Configuración del perfil](#configuración-del-perfil)) |
+| `PUT` | `/api/users/me` | JWT | Actualiza nombre, descripción y foto del propio usuario. Devuelve un token nuevo. ([Configuración del perfil](#configuración-del-perfil)) |
+| `DELETE` | `/api/users/me` | JWT | Borra la cuenta propia en cascada (workspaces donde es único owner, membresías y mensajes). ([Configuración del perfil](#configuración-del-perfil)) |
+| **Workspaces** | | | |
+| `GET` | `/api/workspaces` | JWT | Lista los workspaces del usuario con su rol en cada uno. ([Pantalla de inicio (Homescreen)](#pantalla-de-inicio-homescreen)) |
+| `POST` | `/api/workspaces` | JWT | Crea un workspace (el creador queda como `owner`) y el canal `General`. ([Pantalla de inicio (Homescreen)](#pantalla-de-inicio-homescreen)) |
+| `GET` | `/api/workspaces/:workspace_id` | JWT + miembro | Datos del workspace. ([Chat en escritorio](#chat-en-escritorio)) |
+| `PUT` | `/api/workspaces/:workspace_id` | JWT + owner/admin | Edita nombre, descripción y logo del workspace. ([Editar espacio de trabajo](#editar-espacio-de-trabajo)) |
+| `DELETE` | `/api/workspaces/:workspace_id` | JWT + owner | Elimina el workspace y todas sus membresías. ([Editar espacio de trabajo](#editar-espacio-de-trabajo)) |
+| `GET` | `/api/workspaces/:workspace_id/members` | JWT + miembro | Lista los miembros del workspace. ([Chat en escritorio](#chat-en-escritorio)) |
+| `DELETE` | `/api/workspaces/:workspace_id/members/:member_id` | JWT + owner/admin | Quita la membresía de un miembro (no se puede con el owner ni con uno mismo). ([Chat en escritorio](#chat-en-escritorio)) |
+| **Channels** | | | |
+| `GET` | `/api/workspaces/:workspace_id/channels` | JWT + miembro | Lista los canales del workspace. ([Chat en escritorio](#chat-en-escritorio)) |
+| `POST` | `/api/workspaces/:workspace_id/channels` | JWT + owner/admin | Crea un canal. ([Chat en escritorio](#chat-en-escritorio)) |
+| `DELETE` | `/api/workspaces/:workspace_id/channels/:channel_id` | JWT + owner/admin | Elimina un canal y sus mensajes. ([Chat en escritorio](#chat-en-escritorio)) |
+| `GET` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | JWT + miembro | Lista los mensajes del canal. ([Chat en escritorio](#chat-en-escritorio)) |
+| `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | JWT + miembro | Envía un mensaje al canal. ([Chat en escritorio](#chat-en-escritorio)) |
+| `GET` | `/api/workspaces/:workspace_id/channels/:channel_id/events` | JWT (query `token`) | Feed SSE en tiempo real del canal. ([Chat en escritorio](#chat-en-escritorio)) |
+| **Invitations** | | | |
+| `POST` | `/api/workspaces/:workspace_id/invitations` | JWT + miembro | Invita por email (solo un `owner` puede invitar con rol `admin`). ([Invitar personas al workspace](#invitar-personas-al-workspace)) |
+| `POST` | `/api/invitations/accept` | JWT | Acepta la invitación del enlace del mail y activa la membresía. ([Email de invitación](#email-de-invitación)) |
+
+Cada endpoint devuelve los errores esperables con su código: `400` (datos
+inválidos o falta el header), `401` (token inválido/vencido), `403` (sin el rol
+necesario), `404` (recurso inexistente), `500` (error inesperado) y `503`
+(sin conexión a MongoDB, respondido por el middleware antes del controller).
+
+Para el schema completo, ejemplos de request/response de todos los códigos y
+la posibilidad de probar cada endpoint desde el navegador, ver la sección
+[Documentación de la API con Swagger UI](#documentación-de-la-api-con-swagger-ui).
 
 ## Documentación de la API con Swagger UI
 

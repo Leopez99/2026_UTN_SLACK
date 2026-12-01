@@ -19,7 +19,9 @@ class UserRepository {
     }
     //MONGO DB
     async get() {
-        const result = await User.find()
+        /* -password: el hash nunca sale del repository (los endpoints de
+           usuarios devuelven el documento tal cual, sin DTO de salida) */
+        const result = await User.find().select('-password')
         return result
     }
 
@@ -58,7 +60,7 @@ class UserRepository {
     
     //MongoDB
    async getById (user_id){
-        const result = await User.findById(user_id)
+        const result = await User.findById(user_id).select('-password')
     
         return result
     }
@@ -83,7 +85,7 @@ class UserRepository {
             user_id,
             update_data,
             { new: true } //Devuelve el documento ya actualizado
-        )
+        ).select('-password')
     }
     
 }

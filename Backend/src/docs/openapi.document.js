@@ -508,8 +508,9 @@ const openapi_document = {
                 description: [
                     'Devuelve la lista completa de usuarios registrados.',
                     '',
-                    '**Ojo:** hoy esta ruta no usa `authMiddleware`, por lo que es pública. Además devuelve el documento completo de MongoDB, incluido el hash de la contraseña.'
+                    'Requiere autenticación. El hash de la contraseña **no** se incluye en la respuesta.'
                 ].join('\n'),
+                security: [{ bearerAuth: [] }],
                 responses: {
                     200: success_response(
                         'Lista de usuarios.',
@@ -524,7 +525,8 @@ const openapi_document = {
                                         _id: '6aabff9a190ff6061955c889',
                                         nombre: 'maria',
                                         email: 'maria@mail.com',
-                                        password: '$2b$10$hash...',
+                                        foto_perfil: null,
+                                        descripcion: '',
                                         fecha_creacion: '2026-09-17T14:56:26.249Z',
                                         activo: true,
                                         email_verificado: true,
@@ -534,6 +536,8 @@ const openapi_document = {
                             }
                         }
                     ),
+                    400: AUTH_ERRORS[400],
+                    401: AUTH_ERRORS[401],
                     500: INTERNAL_ERROR[500],
                     503: DATABASE_ERROR[503]
                 }
@@ -676,8 +680,9 @@ const openapi_document = {
                 description: [
                     'Devuelve los datos de un usuario en particular.',
                     '',
-                    '**Ojo:** hoy esta ruta no usa `authMiddleware`, por lo que es pública. Si el id no tiene formato de ObjectId de MongoDB, Mongoose lanza un `CastError` y la API responde `500`.'
+                    'Requiere autenticación. El hash de la contraseña **no** se incluye en la respuesta. Si el id no tiene formato de ObjectId de MongoDB, Mongoose lanza un `CastError` y la API responde `500`.'
                 ].join('\n'),
+                security: [{ bearerAuth: [] }],
                 parameters: [
                     { $ref: '#/components/parameters/UserId' }
                 ],
@@ -694,7 +699,8 @@ const openapi_document = {
                                     _id: '6aabff9a190ff6061955c889',
                                     nombre: 'maria',
                                     email: 'maria@mail.com',
-                                    password: '$2b$10$hash...',
+                                    foto_perfil: null,
+                                    descripcion: '',
                                     fecha_creacion: '2026-09-17T14:56:26.249Z',
                                     activo: true,
                                     email_verificado: true,
@@ -703,6 +709,8 @@ const openapi_document = {
                             }
                         }
                     ),
+                    400: AUTH_ERRORS[400],
+                    401: AUTH_ERRORS[401],
                     404: error_response(
                         'No existe un usuario con ese id.',
                         [
@@ -1990,7 +1998,7 @@ const openapi_document = {
 
             User: {
                 type: 'object',
-                description: 'Documento de usuario tal como lo devuelve MongoDB. Incluye el hash de la contraseña porque los endpoints de usuarios no aplican un DTO de salida.',
+                description: 'Documento de usuario devuelto por la API. No incluye el hash de la contraseña (el repository lo excluye con `select(\'-password\')`).',
                 properties: {
                     _id: {
                         type: 'string',
@@ -2006,10 +2014,16 @@ const openapi_document = {
                         format: 'email',
                         example: 'maria@mail.com'
                     },
-                    password: {
+                    foto_perfil: {
                         type: 'string',
-                        description: 'Hash bcrypt de la contraseña (nunca la contraseña original).',
-                        example: '$2b$10$hash...'
+                        nullable: true,
+                        description: 'Foto de perfil como data URL base64. `null` cuando el usuario no tiene foto.',
+                        example: null
+                    },
+                    descripcion: {
+                        type: 'string',
+                        maxLength: 160,
+                        example: ''
                     },
                     fecha_creacion: {
                         type: 'string',
