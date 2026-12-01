@@ -11,18 +11,21 @@ const ROL_LABELS = { admin: 'admin', user: 'usuario' }
 
 /*
 Modal para invitar a un usuario a un espacio de trabajo:
-- Lista de espacios con su logo (opcionalmente preseleccionado con
-  initial_workspace_id, lo usa el WorkspaceScreen)
-- Input de email (tiene que ser de un usuario registrado)
+- Lista de espacios con su logo y un indicador circular que se pone
+  verde al elegir el destino de la invitacion
+- Ningun espacio arranca preseleccionado: hay que presionar uno si o si
+- El input de email queda bloqueado hasta elegir el espacio
+  (tiene que ser de un usuario registrado)
 - Rol del invitado: solo el owner del workspace elegido ve el selector
   y puede dar admin; un admin o user siempre invita como usuario.
 Cualquier miembro puede invitar.
 La invitacion NO une al usuario de una: le llega un email con un link y
 recien entra al workspace cuando la acepta desde ese enlace.
 */
-function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id = '' }) {
+function InviteUserModal({ workspaces, onClose, onInvited }) {
 
-    const [workspace_id, setWorkspaceId] = useState(initial_workspace_id)
+    /* Sin preseleccion: el usuario tiene que presionar un espacio */
+    const [workspace_id, setWorkspaceId] = useState('')
     const [invite_rol, setInviteRol] = useState('user')
 
     const [email, setEmail] = useState('')
@@ -33,6 +36,7 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
     const [invited_user, setInvitedUser] = useState(null)
 
     const backdrop_ref = useRef(null)
+    const workspace_list_ref = useRef(null)
     const email_input_ref = useRef(null)
 
     const workspace_selected = workspaces.find(
@@ -42,12 +46,24 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
     /* Solo un owner del espacio elegido puede invitar con rol admin */
     const can_invite_admin = workspace_selected?.member_rol === 'owner'
 
-    /* Foco en el input de email al abrir */
+    /* Foco en la lista de espacios al abrir (el email esta bloqueado hasta elegir uno) */
     useEffect(
         () => {
-            email_input_ref.current?.focus()
+            workspace_list_ref.current
+                ?.querySelector('button:not(:disabled)')
+                ?.focus()
         },
         []
+    )
+
+    /* Al elegir un espacio, mover el foco al input de email */
+    useEffect(
+        () => {
+            if (workspace_id) {
+                email_input_ref.current?.focus()
+            }
+        },
+        [workspace_id]
     )
 
     /* Escape cierra el modal (salvo mientras se envia la invitacion) */
@@ -227,6 +243,7 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
                                         className="invite-workspace-list"
                                         role="radiogroup"
                                         aria-label="Espacio de trabajo"
+                                        ref={workspace_list_ref}
                                     >
                                         {workspaces.map((workspace) => {
                                             const option_selected =
@@ -242,6 +259,13 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
                                                     disabled={form_disabled}
                                                     onClick={() => selectWorkspace(workspace)}
                                                 >
+                                                    {/* Indicador de eleccion: verde cuando el workspace esta elegido */}
+                                                    <span
+                                                        className="invite-workspace-circle"
+                                                        aria-hidden="true"
+                                                    >
+                                                        ✓
+                                                    </span>
                                                     <img
                                                         className="invite-workspace-logo"
                                                         src={workspace.workspace_logo ?? workspace_logo}
@@ -255,17 +279,20 @@ function InviteUserModal({ workspaces, onClose, onInvited, initial_workspace_id 
                                         })}
                                     </div>
 
-                                    <label className="invite-label" htmlFor="invite-email">
+                                    <label
+                                        className={`invite-label${workspace_id ? '' : ' invite-label-disabled'}`}
+                                        htmlFor="invite-email"
+                                    >
                                         Email del usuario
                                     </label>
                                     <input
                                         id="invite-email"
                                         className="invite-input"
                                         type="email"
-                                        placeholder="usuario@ejemplo.com"
+                                        placeholder={workspace_id ? 'usuario@ejemplo.com' : 'Primero elegí un espacio de trabajo'}
                                         value={email}
                                         onChange={handleEmailChange}
-                                        disabled={form_disabled}
+                                        disabled={form_disabled || !workspace_id}
                                         ref={email_input_ref}
                                     />
                                     {email_error && (

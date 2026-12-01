@@ -84,6 +84,10 @@
   font-weight: 600;
 }
 
+.invite-label-disabled {
+  color: #a4a2a8;
+}
+
 /* Lista de espacios de trabajo con logo (radio-cards) */
 .invite-workspace-list {
   display: flex;
@@ -129,6 +133,33 @@
   border-radius: 8px;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+/* Indicador circular de eleccion: vacio (gris) y verde con til cuando esta elegido */
+.invite-workspace-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 2px solid #b9b6c8;
+  border-radius: 50%;
+  color: transparent;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.invite-workspace-option.selected .invite-workspace-circle {
+  border-color: #007a5a;
+  background: #007a5a;
+  color: #fff;
 }
 
 .invite-workspace-name {

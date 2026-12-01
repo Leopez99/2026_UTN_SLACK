@@ -631,7 +631,6 @@ function WorkspaceScreen() {
       {workspace_invite_open && (
         <InviteUserModal
           workspaces={workspaces}
-          initial_workspace_id={String(workspace_id)}
           onClose={handleWorkspaceInviteDone}
           onInvited={handleWorkspaceMemberRemoved}
         />
